@@ -151,4 +151,40 @@ test.describe("Validate the dashboard page", () => {
       roomCoolingData.coolingSystemType,
     );
   });
+
+  test.only("Validate api mocking", async ({
+    page,
+  }) => {
+    // const preProd = waitForApi(page, "preProdMode");
+
+    await dashboardPage.cyberAirProductLine({
+      productLineName: "CyberAir",
+      dischargeType: "Downflow",
+      coolingSystem: "A",
+      refrigerantType: "R407C",
+      modelName: " ASD 211 A ",
+    });
+
+    await page.route("**/performAllCalculations", async (route) => {
+      const json = [
+        { name: "Gauva", id: 21 },
+        { name: "Strawberry", id: 2 },
+      ];
+      await route.fulfill({ json });
+    });
+
+    await dashboardPage.validateCyberAirRefrigerantTypes(
+      roomCoolingData.refrigerantType,
+    );
+    await dashboardPage.validateCyberAirACompType(
+      roomCoolingData.compressorType,
+    );
+    const waitForApi = page.waitForResponse("**/performAllCalculations")
+    await dashboardPage.productSelection.proceed();
+    const res = await waitForApi
+    const outPutRes = await res.json()
+
+    expect(outPutRes[0].name).toEqual("Gauva")
+    expect(outPutRes[1].name).toEqual("Strawberry")
+  });
 });
