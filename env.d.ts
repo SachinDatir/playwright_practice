@@ -10,5 +10,6 @@ declare namespace NodeJS {
     EMPLOYEE_CODE:string
     EMPLOYEE_PASSWORD:string
     BACKEND_LOGIN_URL:string
+    HRMS_LOGIN_URL:string
   }
 }

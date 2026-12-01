@@ -5,6 +5,7 @@ export class HrmsLoginPage {
   readonly employeePassword: Locator;
   readonly loginWithSsoButton: Locator;
   readonly signInButton: Locator;
+  readonly heading: Locator;
   constructor(readonly page: Page) {
     this.employeeCode = page.getByPlaceholder("Enter employee code");
     this.employeePassword = page.getByPlaceholder("Enter password");
@@ -12,6 +13,7 @@ export class HrmsLoginPage {
       name: "Login WIth STULZ-SSO",
     });
     this.signInButton = page.getByRole("button", { name: "Sign in" });
+    this.heading = page.getByRole("link", { name: "STULZ-HRMS" });
   }
 
   async loginAndValidate(empCode: string, empPassoword: string) {
@@ -26,5 +28,10 @@ export class HrmsLoginPage {
 
     await this.signInButton.click();
     await this.page.waitForLoadState("domcontentloaded");
+    await expect(this.heading).toBeVisible();
+  }
+
+  async navigate(url: string) {
+    await this.page.goto(url);
   }
 }
