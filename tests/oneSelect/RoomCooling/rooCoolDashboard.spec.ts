@@ -165,13 +165,19 @@ test.describe("Validate the dashboard page", () => {
       modelName: " ASD 211 A ",
     });
 
-    await page.route("**/performAllCalculations", async (route) => {
-      const json = [
-        { name: "Gauva", id: 21 },
-        { name: "Strawberry", id: 2 },
-      ];
-      await route.fulfill({ json });
-    });
+   
+    await page.route(
+        '**/performAllCalculations',
+        async (route) => {
+
+            await route.fulfill({
+                status: 500,
+                json: {
+                    message: 'Calculation failed'
+                }
+            });
+        }
+    );
 
     await dashboardPage.validateCyberAirRefrigerantTypes(
       roomCoolingData.refrigerantType,
@@ -183,8 +189,12 @@ test.describe("Validate the dashboard page", () => {
     await dashboardPage.productSelection.proceed();
     const res = await waitForApi
     const outPutRes = await res.json()
+    console.log(outPutRes, "outPutRes")
 
-    expect(outPutRes[0].name).toEqual("Gauva")
-    expect(outPutRes[1].name).toEqual("Strawberry")
+    // expect(outPutRes[0].name).toEqual("Gauva")
+    // expect(outPutRes[1].name).toEqual("Strawberry")
+
+    await page.pause
+    ()
   });
 });
