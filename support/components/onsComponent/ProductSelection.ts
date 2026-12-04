@@ -188,6 +188,7 @@ export class ProductSelection {
 
   async selectModel(modelName: string) {
     const model = this.modelCard(modelName);
+    await this.page.waitForTimeout(500);
     await model.scrollIntoViewIfNeeded();
     await expect(model).toBeVisible();
     await model.click();

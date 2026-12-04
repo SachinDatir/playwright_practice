@@ -137,58 +137,128 @@ test.describe("Validate the api mocking", () => {
     await expect(page.getByText("ASD 211 A")).not.toBeVisible();
   });
 
-  test.only("Modify a specific field from the actual API response.", async ({ page }) => {
+  test("Modify a specific field from the actual API response.", async ({
+    page,
+  }) => {
+    await dashboardPage.productSelection.openRoomCooling();
 
-  await dashboardPage.productSelection.openRoomCooling();
+    await page.route("**/listFilteredModels", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
 
-  await page.route("**/listFilteredModels", async (route) => {
+      const modifiedData = json.data.map((item: any) => {
+        if (item.modelName === "ASD 211 A") {
+          return { ...item, modelName: "Sachin" };
+        }
+        return item;
+      });
 
-    const response = await route.fetch();
-    const json = await response.json();
-
-    const modifiedData = json.data.map((item: any) => {
-      if (item.modelName === "ASD 211 A") {
-        return { ...item, modelName: "Sachin" };
-      }
-      return item;
+      await route.fulfill({
+        response,
+        json: {
+          ...json,
+          data: modifiedData,
+        },
+      });
     });
 
-    await route.fulfill({
-      response,
-      json: {
-        ...json,
-        data: modifiedData
-      }
-    });
+    const productLine = dashboardPage.productSelection.deuProductLine;
+
+    const waitForApi = page.waitForResponse("**/listFilteredModels");
+
+    await productLine
+      .getByRole("heading", {
+        name: "CyberAir",
+        exact: true,
+      })
+      .click();
+
+    const response = await waitForApi;
+    const responseData = await response.json();
+
+    // Validate the mocked API response
+    expect(responseData.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          modelName: "Sachin",
+        }),
+      ]),
+    );
+
+    // Validate the UI
+    await expect(page.getByText("Sachin", { exact: true })).toBeVisible();
   });
 
-  const productLine = dashboardPage.productSelection.deuProductLine;
+  test("Mock a 401 response and validate session expiry behavior.", async ({
+    page,
+  }) => {
+    await dashboardPage.cyberAirProductLine({
+      productLineName: "CyberAir",
+      dischargeType: "Downflow",
+      coolingSystem: "A",
+      refrigerantType: "R407C",
+      modelName: " ASD 211 A ",
+    });
 
-  const waitForApi = page.waitForResponse("**/listFilteredModels");
+    await page.route("**/performAllCalculations", async (route) => {
+      await route.fulfill({
+        status: 401,
+        json: {
+          message: "Session expired",
+        },
+      });
+    });
 
-  await productLine
-    .getByRole("heading", {
-      name: "CyberAir",
-      exact: true,
-    })
-    .click();
+    await dashboardPage.validateCyberAirRefrigerantTypes(
+      roomCoolingData.refrigerantType,
+    );
+    await dashboardPage.validateCyberAirACompType(
+      roomCoolingData.compressorType,
+    );
+    const waitForApi = page.waitForResponse("**/performAllCalculations");
+    await dashboardPage.productSelection.proceed();
+    const res = await waitForApi;
+    const outPutRes = await res.json();
+    console.log(outPutRes, "outPutRes");
 
-  const response = await waitForApi;
-  const responseData = await response.json();
+    await expect(outPutRes.message).toEqual("Session expired");
+    await expect(page.getByText("Session expired")).toBeVisible();
+    await expect(page.url()).toContain("/login");
+  });
 
-  // Validate the mocked API response
-  expect(responseData.data).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        modelName: "Sachin"
-      })
-    ])
-  );
+  test.only("Simulate a slow API and validate the loading spinner.", async ({
+    page,
+  }) => {
+    await dashboardPage.cyberAirProductLine({
+      productLineName: "CyberAir",
+      dischargeType: "Downflow",
+      coolingSystem: "A",
+      refrigerantType: "R407C",
+      modelName: " ASD 211 A ",
+    });
 
-  // Validate the UI
-  await expect(
-    page.getByText("Sachin", { exact: true })
-  ).toBeVisible();
- await page.pause();
-});
+    await page.route("**/performAllCalculations", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+      await route.continue();
+    });
+
+    await dashboardPage.validateCyberAirRefrigerantTypes(
+      roomCoolingData.refrigerantType,
+    );
+    await dashboardPage.validateCyberAirACompType(
+      roomCoolingData.compressorType,
+    );
+
+    const waitForApi = page.waitForResponse("**/performAllCalculations");
+
+    await dashboardPage.productSelection.proceed();
+
+    await expect(page.locator('[aria-labelledby="swal2-title"]')).toBeVisible();
+
+    const res = await waitForApi;
+    const outPutRes = await res.json();
+    console.log(outPutRes, "outPutRes");
+
+    await expect(page.locator('[aria-labelledby="swal2-title"]')).toBeHidden();
+  });
 });
