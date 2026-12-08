@@ -38,7 +38,7 @@ export default defineConfig({
     
 
     headless: true,
-    testIdAttribute: 'data-test',
+    testIdAttribute: 'data-cy',
     baseURL:"https://development.oneselect.global/",
     
     
