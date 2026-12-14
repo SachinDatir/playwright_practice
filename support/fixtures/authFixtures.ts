@@ -1,26 +1,41 @@
-import { test as base } from "@playwright/test";
-import { LoginPage } from "../pages/oneSelect/LoginPage";
+import { readFile } from "node:fs/promises";
+import { expect, test as base } from "./onsFixtures";
+import { oneSelectAuthFile, type OneSelectAuth } from "./oneSelectAuth";
+import { ProductSelection } from "../components/onsComponent/ProductSelection";
 
-type AuthFixtures = {
-   getAccessToken: string
-};
+export const test = base.extend<{ oneSelectAuth: OneSelectAuth; getAccessToken: string }>({
+  oneSelectAuth: async ({}, use) => {
+    const auth: OneSelectAuth = JSON.parse(await readFile(oneSelectAuthFile, "utf8"));
+    await use(auth);
+  },
 
-export const test = base.extend<AuthFixtures>({
-  getAccessToken: async ({ page }, use) => {
-    const email = process.env.ONS_EMAIL;
-    const password = process.env.ONS_PASSWORD;
-    if (!email || !password) {
-      throw new Error("ONS_EMAIL and ONS_PASSWORD must be configured.");
-    }
+  getAccessToken: async ({ oneSelectAuth }, use) => {
+    await use(oneSelectAuth.accessToken);
+  },
 
-    const loginPage = new LoginPage(page);
-    const token = await loginPage.loginAndValidate(email, password);
-    if (!token) {
-      throw new Error("Login completed without returning an access token.");
-    }
+  storageState: async ({ oneSelectAuth }, use) => {
+    await use(oneSelectAuth.storageState);
+  },
 
-    await use(token);
+  page: async ({ page, oneSelectAuth }, use) => {
+    const { dashboardUrl, sessionEntries } = oneSelectAuth;
+    await page.addInitScript(
+      ({ origin, entries }) => {
+        if (window.location.origin !== origin) return;
 
+        for (const [key, value] of entries) {
+          window.sessionStorage.setItem(key, value);
+        }
+      },
+      { origin: new URL(dashboardUrl).origin, entries: sessionEntries },
+    );
+
+    await page.goto(dashboardUrl);
+    await expect(new ProductSelection(page).roomCoolingCard).toBeVisible({
+      timeout: 50_000,
+    });
+    await use(page);
   },
 });
-export { expect } from "@playwright/test";
+
+export { expect };
