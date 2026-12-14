@@ -1,11 +1,5 @@
-import { test, expect } from "../../../support/fixtures/onsFixtures";
-const email = process.env.ONS_EMAIL;
-const password = process.env.ONS_PASSWORD;
+import { test, expect } from "../../../support/fixtures/authFixtures";
 test.describe("Validate the deu Config page", () => {
-  test.beforeEach(async ({ loginPage }) => {
-    await loginPage.loginAndValidate(email, password);
-    await loginPage.expectAppOpened();
-  });
   test("Validate the deu config page", async ({
     configurationPage,
     dashboardPage,

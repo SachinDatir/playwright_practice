@@ -1,4 +1,4 @@
-import { test, expect } from "../../../support/fixtures/onsFixtures";
+import { test, expect } from "../../../support/fixtures/authFixtures";
 import { InputPage } from "../../../support/pages/oneSelect/InputPage";
 import {ExpertTab} from "../../../support/components/onsComponent/ExpertTab"
 import { waitForApi } from "../../../support/utils/wait-until";
@@ -7,8 +7,6 @@ import {
   roomCoolingData,
 } from "../../../support/test-data/roomCooling";
 import { calculationApis } from "../../../support/utils/calculationApis";
-const email = process.env.ONS_EMAIL;
-const password = process.env.ONS_PASSWORD;
 
 type HdcUnitOutput = {
   unitType: string;
@@ -92,10 +90,8 @@ function pdfNumber(line: string, label: string): number {
 test.describe("Validate the dashboard page", () => {
   let inputPage: InputPage;
   let expertTab : ExpertTab
-  test.beforeEach(async ({ loginPage, page, dashboardPage }) => {
+  test.beforeEach(async ({ page, dashboardPage }) => {
     inputPage = new InputPage(page);
-    await loginPage.loginAndValidate(email, password);
-    await loginPage.expectAppOpened();
     await page.waitForLoadState("domcontentloaded");
     await dashboardPage.productSelection.openHighDenityCooling();
   });
@@ -140,7 +136,7 @@ test.describe("Validate the dashboard page", () => {
     );
   });
 
-  test.only("Validate the print functionality of HDC", async ({
+  test("Validate the print functionality of HDC", async ({
     dashboardPage,
     configurationPage,
     clickAndWaitForResponse,

@@ -20,16 +20,16 @@ export class SelectionDropdown {
     this.inputCasing = this.page.locator("select#inputCasingSize");
     this.refrigerent = this.page.locator("select#inputRefrigerant");
     this.inputPowerSupply = this.page.locator("select#inputPowerSupply");
-    this.inputModels = this.page.locator("#inputModel");
+    this.inputModels = this.page.locator("select#inputModel");
   }
 
   async validateProductLineDropdown(expectedProductLine: readonly string[]) {
-    const dropdown = this.inputProductLine.locator("option") 
+    const dropdown = this.inputProductLine.locator("option");
     await expect(dropdown).toHaveText(expectedProductLine);
   }
 
   async validateDischargeTypes(expectedDischarge: readonly string[]) {
-    const dropdown = this.inputDischargeType.locator("option")
+    const dropdown = this.inputDischargeType.locator("option");
     await expect(dropdown).toHaveText(expectedDischarge);
   }
 
@@ -70,4 +70,13 @@ export class SelectionDropdown {
     const dropdown = this.inputModels.locator("option");
     await expect(dropdown).toHaveText(expectetModels);
   }
+
+async changeModel(newModel: string) {
+  const select = this.page.locator("select#inputModel");
+  await select.waitFor({ state: "visible" });
+  await select.selectOption({ label: newModel });
+  await expect(select).toHaveValue(/.+/); // or assert the expected option value/label
+  
 }
+}
+

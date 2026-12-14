@@ -1,18 +1,14 @@
-import { test, expect } from "../../../support/fixtures/onsFixtures";
+import { test, expect } from "../../../support/fixtures/authFixtures";
 import { DashboardPage } from "../../../support/pages/oneSelect/DashboardPage";
 import { ConfigurationPage } from "../../../support/pages/oneSelect/ConfigurationPage";
 import { waitForApi } from "../../../support/utils/wait-until";
 import { roomCoolingData } from "../../../support/test-data/roomCooling";
 import { calculationApis } from "../../../support/utils/calculationApis";
-const email = process.env.ONS_EMAIL;
-const password = process.env.ONS_PASSWORD;
-test.describe("Validate the dashboard page", () => {
+test.describe("Validate the dashboard page",() => {
   let dashboardPage: DashboardPage;
   let configurationPage: ConfigurationPage;
 
-  test.beforeEach(async ({ loginPage, page }) => {
-    await loginPage.loginAndValidate(email, password);
-    await loginPage.expectAppOpened();
+  test.beforeEach(async ({ page }) => {
     dashboardPage = new DashboardPage(page);
     configurationPage = new ConfigurationPage(page);
   });
@@ -152,7 +148,7 @@ test.describe("Validate the dashboard page", () => {
     );
   });
 
-  test.only("Validate api mocking", async ({
+  test("Validate api mocking", async ({
     page,
   }) => {
     // const preProd = waitForApi(page, "preProdMode");

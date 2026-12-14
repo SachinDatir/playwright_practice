@@ -1,16 +1,11 @@
-import { expect, test } from "../../support/fixtures/onsFixtures";
+import { expect, test } from "../../support/fixtures/authFixtures";
 import { ProjectPage } from "../../support/pages/oneSelect/ProjectPage";
 import { faker } from "@faker-js/faker";
-const email = process.env.ONS_EMAIL;
-const password = process.env.ONS_PASSWORD;
 
 test.describe("Verify my project section functionality", () => {
   let projectPage: ProjectPage;
-  let token: any;
-  test.beforeEach(async ({ loginPage, page }) => {
+  test.beforeEach(async ({ page }) => {
     projectPage = new ProjectPage(page);
-    token = await loginPage.loginAndValidate(email, password);
-    await loginPage.expectAppOpened();
   });
 
   test("Verify checkboxes of project section", async ({
@@ -33,10 +28,11 @@ test.describe("Verify my project section functionality", () => {
     }
   });
 
-  test.only("Verify project creation flow", async ({
+  test("Verify project creation flow", async ({
     page,
     dashboardPage,
     request,
+    getAccessToken,
   }) => {
     await page.waitForLoadState("domcontentloaded");
     await page.waitForTimeout(3000);
@@ -52,8 +48,6 @@ test.describe("Verify my project section functionality", () => {
     for (let i = 0; i < count; i++) {
       await expect(projectCheckBox.nth(i)).toBeChecked();
     }
-
-    console.log(token, ">>token ");
 
     const project = projectPage.projectSelection.createRandomUser();
     const projectId = await projectPage.projectSelection.createProject(
@@ -76,7 +70,7 @@ test.describe("Verify my project section functionality", () => {
 
     const response = await request.delete(url, {
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getAccessToken}`,
       },
       data: [projectId],
     });
