@@ -84,7 +84,7 @@ test.describe("CyberAir Raised Floor room cooling", () => {
     });
   });
 
-  test("validates the model change persistant", async ({
+  test.only("validates the model change persistant", async ({
     dashboardPage,
     clickAndWaitForResponse,
     page,
@@ -115,7 +115,7 @@ test.describe("CyberAir Raised Floor room cooling", () => {
     expect(condenserResponse.ok(), "Condenser list API should succeed").toBe(
       true,
     );
-     await calculationResponse
+    await calculationResponse;
 
     // change the location
     const newModel: string = "ASR 802 A";
@@ -130,51 +130,49 @@ test.describe("CyberAir Raised Floor room cooling", () => {
         return response;
       }),
     ]);
-    expect(condRes.ok(), "Condenser list API should succeed").toBe(
-      true,
-    );
-    const { CalData } = await calRes.json();
+    expect(condRes.ok(), "Condenser list API should succeed").toBe(true);
+    const { data: CalData } = await calRes.json();
+
     const capacity = Number(
       CalData?.outputData?.unitOutput?.netSensibleCoolingCapacity,
-    );  
-
-    await ocsComponent.openOcsModel()
+    );
+    await ocsComponent.openOcsModel();
+    expect(
+      page.getByRole("heading", { name: "ASR 802 A / KSV075A41p" }),
+    ).toBeVisible();
+    await page.pause();
     // The simulation uses cooling capacity truncated to one decimal place.
-    // const netSensibleCoolingCapacity = Math.floor(capacity * 10) / 10;
-    // expect(
-    //   Number.isFinite(netSensibleCoolingCapacity),
-    //   "Cooling capacity must be finite",
-    // ).toBe(true);
-    // expect(
-    //   netSensibleCoolingCapacity,
-    //   "Cooling capacity used by the simulation",
-    // ).toBeGreaterThan(0);
+    const netSensibleCoolingCapacity = Math.floor(capacity * 10) / 10;
+    expect(
+      Number.isFinite(netSensibleCoolingCapacity),
+      "Cooling capacity must be finite",
+    ).toBe(true);
+    expect(
+      netSensibleCoolingCapacity,
+      "Cooling capacity used by the simulation",
+    ).toBeGreaterThan(0);
 
-    // const annualCoolingEnergy = netSensibleCoolingCapacity * HOURS_PER_YEAR;
-    // await expect(async () => {
-    //   const [annualEnergyConsumption, displayedPpue, displayAnnualEnergyCost] =
-    //     await Promise.all([
-    //       ocsComponent.returnAnnualConsumption(),
-    //       ocsComponent.returnPpue(),
-    //       ocsComponent.returnAnnualEnergyCost(),
-    //     ]);
-    //   const ppue =
-    //     (annualEnergyConsumption + annualCoolingEnergy) / annualCoolingEnergy;
-    //   const expectedPpue = Math.round(ppue * 100) / 100;
+    const annualCoolingEnergy = netSensibleCoolingCapacity * HOURS_PER_YEAR;
+    await expect(async () => {
+      const [annualEnergyConsumption, displayedPpue, displayAnnualEnergyCost] =
+        await Promise.all([
+          ocsComponent.returnAnnualConsumption(),
+          ocsComponent.returnPpue(),
+          ocsComponent.returnAnnualEnergyCost(),
+        ]);
+      const ppue =
+        (annualEnergyConsumption + annualCoolingEnergy) / annualCoolingEnergy;
+      const expectedPpue = Math.round(ppue * 100) / 100;
 
-    //   const annualEnergyCost = annualEnergyConsumption * 0.19;
-    //   expect(
-    //     displayAnnualEnergyCost,
-    //     "Annual energy cost shown in whole currency units",
-    //   ).toBe(Math.round(annualEnergyCost));
-    //   expect(
-    //     displayedPpue,
-    //     `pPUE for annual energy consumption ${annualEnergyConsumption}`,
-    //   ).toBe(expectedPpue);
-    // }).toPass({ timeout: 5000 });
-
-    // await test.step("Validate the location change", async () => {
-    //   await ocsComponent.changeLocation("Reykjavik");
-    // });
+      const annualEnergyCost = annualEnergyConsumption * 0.19;
+      expect(
+        displayAnnualEnergyCost,
+        "Annual energy cost shown in whole currency units",
+      ).toBe(Math.round(annualEnergyCost));
+      expect(
+        displayedPpue,
+        `pPUE for annual energy consumption ${annualEnergyConsumption}`,
+      ).toBe(expectedPpue);
+    }).toPass({ timeout: 5000 });
   });
 });
